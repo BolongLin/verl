@@ -180,7 +180,12 @@ class vLLMAsyncRollout(BaseRollout):
         if not torch.distributed.is_initialized():
             initialize_global_process_group_ray()
         all_kwargs[0]["rank"] = int(os.environ["RANK"])
-        device_name = "NPU" if is_npu_available else "GPU"
+
+        if self.config.device:
+            device_name = self.config.device.upper()
+        else:
+            device_name = "NPU" if is_npu_available else "GPU"
+
         all_kwargs[0]["local_rank"] = (
             0
             if not ray_noset_visible_devices()
